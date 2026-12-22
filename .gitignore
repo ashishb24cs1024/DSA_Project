@@ -1,0 +1,4 @@
+nodeVC
+nodeVC.exe
+*.o
+build/
