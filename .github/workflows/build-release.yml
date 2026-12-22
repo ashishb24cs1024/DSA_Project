@@ -33,6 +33,13 @@ jobs:
       - name: Package Linux CLI
         run: tar -czf VersionVault-linux-x86_64.tar.gz nodeVC README.md
 
+      - name: Upload CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VersionVault-linux-x86_64
+          path: VersionVault-linux-x86_64.tar.gz
+          retention-days: 30
+
       - name: Upload release asset
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
