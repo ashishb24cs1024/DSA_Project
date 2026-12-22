@@ -1,0 +1,40 @@
+name: Build VersionVault
+
+on:
+  push:
+    branches: [release-ready]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Smoke test CLI and basic commit workflow
+        run: |
+          workdir="$(mktemp -d)"
+          cd "$workdir"
+          printf "VersionVault smoke test\n" > sample.txt
+          "$GITHUB_WORKSPACE/nodeVC" init
+          "$GITHUB_WORKSPACE/nodeVC" add sample.txt
+          "$GITHUB_WORKSPACE/nodeVC" commit -m "smoke test"
+          "$GITHUB_WORKSPACE/nodeVC" log
+
+      - name: Package Linux CLI
+        run: tar -czf VersionVault-linux-x86_64.tar.gz nodeVC README.md
+
+      - name: Upload release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VersionVault-linux-x86_64.tar.gz
